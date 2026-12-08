@@ -2,13 +2,22 @@
   'use strict';
   const SERVICE = '01931c44-3867-7740-9867-c822cb7df308';
   const PREF_KEY = 'lumifur-control-map-v1';
+  const DEFAULT_MAP = {
+    face: '01931c44-3867-7427-96ab-8d7ac0ae09fe',
+    config: '01931c44-3867-7427-96ab-8d7ac0ae09ff',
+    temperature: '01931c44-3867-7b5d-9774-18350e3e27db',
+    command: '0195eec3-06d2-7fd4-a561-49493be3ee41',
+    temperatureLogs: '0195eec2-ae6e-74a1-bcd5-215e2365477c',
+    brightness: '01931c44-3867-7427-96ab-8d7ac0ae09ef',
+    metadata: 'cba1d466-344c-4be3-ab3f-189f80dd7599'
+  };
   const names = {
     face: 'Выражение лица', brightness: 'Яркость', config: 'Настройки (6 байт)',
-    command: 'Команды / журнал', temperature: 'Температура', metadata: 'Сведения о прошивке'
+    command: 'Команды', temperatureLogs: 'История температуры', temperature: 'Температура', metadata: 'Сведения о прошивке'
   };
   const els = Object.fromEntries(['connectBtn','statusDot','statusText','sceneInput','sceneReadout','scenePreview','prevScene','nextScene','applyScene','brightness','brightnessValue','autoBrightness','accelerometer','sleepMode','aurora','staticColor','micBoost','mapping','log','refreshBtn','disconnectBtn','toast'].map(id => [id, document.getElementById(id)]));
   let device = null, server = null, chars = [], toastTimer = 0, configTimer = 0;
-  let selected = loadMap();
+  let selected = { ...DEFAULT_MAP, ...loadMap() };
   const log = message => { const line = document.createElement('div'); line.textContent = `${new Date().toLocaleTimeString()}  ${message}`; els.log.prepend(line); };
   function notify(message) { els.toast.textContent = message; els.toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200); }
   function setStatus(connected, message) { els.statusDot.classList.toggle('on', connected); els.statusText.textContent = message; els.connectBtn.disabled = connected; els.refreshBtn.disabled = !connected; els.disconnectBtn.disabled = !connected; }
@@ -23,6 +32,7 @@
       if (key === 'brightness') return !!(p.write || p.writeWithoutResponse) && (len === 1 || len == null);
       if (key === 'config') return !!(p.write || p.writeWithoutResponse) && (len >= 4 || len == null);
       if (key === 'command') return !!(p.write || p.writeWithoutResponse);
+      if (key === 'temperatureLogs') return !!(p.notify || p.indicate);
       if (key === 'temperature') return !!(p.read || p.notify || p.indicate);
       if (key === 'metadata') return !!p.read;
       return false;
@@ -66,8 +76,14 @@
   function configBytes() { return [els.autoBrightness.checked, els.accelerometer.checked, els.sleepMode.checked, els.aurora.checked, els.staticColor.checked, els.micBoost.checked].map(Boolean).map(Number); }
   function sendConfig() { clearTimeout(configTimer); configTimer = setTimeout(() => write('config', configBytes(), 'Настройки'), 100); }
   async function initialRead() {
-    const face = getChar('face'); if (face?.properties.read) try { els.sceneInput.value = new Uint8Array(await face.readValue().then(v => v.buffer))[0]; updateFace(); } catch {}
-    const bright = getChar('brightness'); if (bright?.properties.read) try { els.brightness.value = new Uint8Array(await bright.readValue().then(v => v.buffer))[0]; updateBrightness(); } catch {}
+    const face = getChar('face'); if (face?.properties.read) try { els.sceneInput.value = (await face.readValue()).getUint8(0); updateFace(); } catch {}
+    const bright = getChar('brightness'); if (bright?.properties.read) try { els.brightness.value = (await bright.readValue()).getUint8(0); updateBrightness(); } catch {}
+    const config = getChar('config'); if (config?.properties.read) try {
+      const value = new Uint8Array((await config.readValue()).buffer);
+      if (value.length >= 4) {
+        [els.autoBrightness, els.accelerometer, els.sleepMode, els.aurora, els.staticColor, els.micBoost].forEach((input, i) => { if (i < value.length) input.checked = value[i] !== 0; });
+      }
+    } catch (error) { log(`Настройки не прочитаны: ${error.message}`); }
     if (getChar('temperature')) await subscribeTemperature(); if (getChar('metadata')) await readMetadata();
   }
   function updateFace() { els.sceneReadout.textContent = `ID ${els.sceneInput.value || 0}`; const phase = (+els.sceneInput.value || 0) % 4; els.scenePreview.dataset.face = String(phase); }
@@ -82,7 +98,7 @@
   els.brightness.addEventListener('input', () => { updateBrightness(); clearTimeout(brightnessTimer); brightnessTimer = setTimeout(sendBrightness, 160); });
   for (const id of ['autoBrightness','accelerometer','sleepMode','aurora','staticColor','micBoost']) document.getElementById(id).addEventListener('change', sendConfig);
   els.refreshBtn.addEventListener('click', async () => { for (const ch of chars) if (ch.properties.read) try { ch.lastValue = await ch.readValue(); } catch {} drawMapping(); await initialRead(); log('Данные обновлены'); });
-  async function subscribeTemperature() { const ch = getChar('temperature'); if (!ch || !(ch.properties.notify || ch.properties.indicate)) return; try { await ch.startNotifications(); ch.addEventListener('characteristicvaluechanged', e => { const bytes = new Uint8Array(e.target.value.buffer); log(`Температура · ${bytes.length >= 2 ? (new DataView(bytes.buffer).getInt16(0,true)/100).toFixed(1) : bytes[0]} °C`); }); } catch (error) { log(`Температура: ${error.message}`); } }
+  async function subscribeTemperature() { const ch = getChar('temperature'); if (!ch || !(ch.properties.notify || ch.properties.indicate)) return; try { await ch.startNotifications(); ch.addEventListener('characteristicvaluechanged', e => { const value = e.target.value; log(`Температура · ${(value.getInt16(0, true) / 10).toFixed(1)} °C`); }); } catch (error) { log(`Температура: ${error.message}`); } }
   async function readMetadata() { const ch = getChar('metadata'); if (!ch?.properties.read) return; try { const bytes = new Uint8Array((await ch.readValue()).buffer); const decoded = new TextDecoder().decode(bytes).replace(/\0+$/,''); log(`Прошивка: ${decoded.slice(0,240)}`); } catch (error) { log(`Метаданные: ${error.message}`); } }
   if (!window.isSecureContext) { els.statusText.textContent = 'Нужен HTTPS'; log('Откройте страницу по HTTPS. GitHub Pages обеспечивает защищённое соединение.'); }
   if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('./sw.js').catch(error => log(`Офлайн-кэш недоступен: ${error.message}`));
