@@ -378,6 +378,7 @@
       if (error && error.name === 'NotFoundError') {
         setStatus('disconnected', 'Не подключено');
         log('Выбор устройства отменён или системный список оказался пустым.');
+        notify('Список пуст? Открой подсказку ниже и проверь Bluetooth.');
         return;
       }
       if (device && device.gatt && device.gatt.connected) device.gatt.disconnect();
