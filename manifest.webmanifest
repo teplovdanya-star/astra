@@ -1,1 +1,33 @@
-{"background_color": "#0b0f1a", "description": "BLE-пульт для LED-матриц протогена на прошивке LumiFur_Controller (MatrixPortal ESP32-S3)", "display": "standalone", "icons": [{"purpose": "any", "sizes": "192x192", "src": "icons/icon-192.png", "type": "image/png"}, {"purpose": "any", "sizes": "512x512", "src": "icons/icon-512.png", "type": "image/png"}, {"purpose": "maskable", "sizes": "512x512", "src": "icons/icon-512.png", "type": "image/png"}], "id": "lumifur-remote", "lang": "ru", "name": "LumiFur — пульт протогена", "orientation": "portrait-primary", "scope": ".", "short_name": "LumiFur", "start_url": ".", "theme_color": "#0b0f1a"}
+{
+  "background_color": "#0b0f1a",
+  "description": "A mobile Bluetooth LE controller for Astra protogen displays.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "astra-controller",
+  "lang": "en",
+  "name": "Astra — Protogen Controller",
+  "orientation": "portrait-primary",
+  "scope": ".",
+  "short_name": "Astra",
+  "start_url": ".",
+  "theme_color": "#0b0f1a"
+}

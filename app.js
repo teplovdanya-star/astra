@@ -1,5 +1,5 @@
-/* LumiFur Controller — Web Bluetooth пульт.
-   Протокол: github.com/stef1949/LumiFur_Controller (src/ble/ble_constants.h) */
+/* Astra — Web Bluetooth controller.
+   The BLE service UUIDs below must match the installed firmware. */
 'use strict';
 
 const U = {
@@ -19,55 +19,55 @@ const U = {
   info:        'cba1d466-344c-4be3-ab3f-189f80dd7599',
 };
 
-/* Порядок View из src/app/main.h — ID = индекс */
+/* View order from src/app/main.h — the ID is the array index. */
 const VIEWS = [
-  ['Квадраты (отладка)', '🧪', 'misc'],
-  ['Полоса загрузки',    '⏳', 'misc'],
-  ['Плазма',             '🌈', 'fx'],
-  ['Транс-флаг',         '🏳️‍⚧️', 'flag'],
-  ['ЛГБТ-флаг',          '🏳️‍🌈', 'flag'],
-  ['Обычная морда',      '🙂', 'face'],
-  ['Смущение',           '☺️', 'face'],
-  ['Полукруглые глаза',  '😊', 'face'],
-  ['X-глаза',            '😵', 'face'],
-  ['Прищур',             '😏', 'face'],
-  ['Спиральные глаза',   '😵‍💫', 'face'],
-  ['Плазма-морда',       '🌀', 'face'],
+  ['Debug grid', '🧪', 'misc'],
+  ['Loading bar',    '⏳', 'misc'],
+  ['Plasma',             '🌈', 'fx'],
+  ['Trans flag',         '🏳️‍⚧️', 'flag'],
+  ['Pride flag',          '🏳️‍🌈', 'flag'],
+  ['Default face',      '🙂', 'face'],
+  ['Blush',           '☺️', 'face'],
+  ['Half-circle eyes',  '😊', 'face'],
+  ['X eyes',            '😵', 'face'],
+  ['Squint',             '😏', 'face'],
+  ['Spiral eyes',   '😵‍💫', 'face'],
+  ['Plasma face',       '🌀', 'face'],
   ['UwU',                '🥺', 'face'],
-  ['Звёздное поле',      '✨', 'fx'],
-  ['Синий экран',        '💙', 'misc'],
-  ['DVD-логотип',        '📀', 'misc'],
-  ['Огонь',              '🔥', 'fx'],
-  ['Жидкость',           '💧', 'fx'],
-  ['Круглые глаза',      '⭕', 'face'],
-  ['Спираль (палитра)',  '🌀', 'fx'],
-  ['Спираль (белая)',    '⚪', 'fx'],
-  ['Бегущая строка',     '🔤', 'misc'],
-  ['Дино-игра',          '🦖', 'misc'],
-  ['Стробоскоп',         '⚡', 'fx'],
-  ['Пиксельная пыль',    '🌌', 'fx'],
-  ['Статичный цвет',     '🎨', 'misc'],
-  ['Радужный градиент',  '🌈', 'fx'],
-  ['Радужная полоса',    '🌈', 'fx'],
-  ['Альт-морда',         '😼', 'face'],
-  ['Видеоплеер',         '🎬', 'misc'],
-  ['Matrix-дождь',       '🟩', 'fx'],
-  ['Matrix-морда',       '🕶️', 'face'],
-  ['Злая морда',         '😠', 'face'],
+  ['Starfield',      '✨', 'fx'],
+  ['Blue screen',        '💙', 'misc'],
+  ['DVD logo',        '📀', 'misc'],
+  ['Fire',              '🔥', 'fx'],
+  ['Liquid',           '💧', 'fx'],
+  ['Round eyes',      '⭕', 'face'],
+  ['Spiral (palette)',  '🌀', 'fx'],
+  ['Spiral (white)',    '⚪', 'fx'],
+  ['Scrolling text',     '🔤', 'misc'],
+  ['Dino game',          '🦖', 'misc'],
+  ['Strobe',         '⚡', 'fx'],
+  ['Pixel dust',    '🌌', 'fx'],
+  ['Static color',     '🎨', 'misc'],
+  ['Rainbow gradient',  '🌈', 'fx'],
+  ['Rainbow stripe',    '🌈', 'fx'],
+  ['Alt face',         '😼', 'face'],
+  ['Video player',         '🎬', 'misc'],
+  ['Matrix rain',       '🟩', 'fx'],
+  ['Matrix face',       '🕶️', 'face'],
+  ['Angry face',         '😠', 'face'],
 ];
-const CATS = [['face','Мордочки'],['fx','Эффекты'],['flag','Флаги'],['misc','Разное']];
+const CATS = [['face','Faces'],['fx','Effects'],['flag','Flags'],['misc','Other']];
 
 const CFG_LABELS = [
-  'Автояркость (датчик света)',
-  'Акселерометр (тряска, жесты, PixelDust)',
-  'Режим сна (засыпание без движения)',
-  'Аврора-оверлей поверх морд',
-  'Статичный цвет вместо анимаций',
-  'Микрофон: рот на полной яркости',
-  'Отключить BLE-индикатор (NeoPixel)',
-  'Отключить значок BLE на экране',
-  'Усиление яркости (Waveshare-панели)',
-  'Matrix-дождь вместо плазмы на мордах',
+  'Auto brightness (light sensor)',
+  'Accelerometer (shakes, gestures, PixelDust)',
+  'Sleep mode (dim when idle)',
+  'Aurora overlay on faces',
+  'Static color instead of animations',
+  'Microphone: mouth at full brightness',
+  'Disable BLE indicator (NeoPixel)',
+  'Hide the BLE icon on the display',
+  'Brightness boost (Waveshare panels)',
+  'Matrix rain instead of plasma on faces',
 ];
 
 const $ = id => document.getElementById(id);
@@ -81,7 +81,7 @@ let liveTemp = [], histPoints = [], histMeta = null, histExpected = 0;
 let otaFile = null, otaBusy = false, otaAbort = false;
 let brightnessTimer = null, brightnessPending = null;
 
-/* ───────────────────────── журнал / тост ───────────────────────── */
+/* ───────────────────────── log / toast ───────────────────────── */
 function log(msg, cls = '') {
   const box = $('logBox');
   const t = new Date().toTimeString().slice(0, 8);
@@ -103,55 +103,55 @@ function toast(msg, err = false) {
   toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
 }
 
-/* ───────────────────────── статус ───────────────────────── */
+/* ───────────────────────── status ───────────────────────── */
 function setStatus(state, text) {
   const pill = $('statusPill');
   pill.className = 'pill ' + (state === 'on' ? 'on' : state === 'connecting' ? 'connecting' : 'off');
   $('statusText').textContent = text;
-  $('connectBtn').textContent = state === 'on' ? 'Отключить' : 'Подключить';
+  $('connectBtn').textContent = state === 'on' ? 'Disconnect' : 'Connect';
   document.body.classList.toggle('connected', state === 'on');
 }
 
-/* ───────────────────────── окружение ───────────────────────── */
+/* ───────────────────────── environment ───────────────────────── */
 function checkEnv() {
   const msgs = [];
   if (window.self !== window.top) {
-    msgs.push('Сайт открыт во встроенном окне — Bluetooth здесь заблокирован. <a href="' + location.href + '" target="_blank" rel="noopener">Открой в отдельной вкладке ↗</a>');
+    msgs.push('This page is open in an in-app browser, where Bluetooth is blocked. <a href="' + location.href + '" target="_blank" rel="noopener">Open in a separate tab ↗</a>');
   }
   if (!navigator.bluetooth) {
-    msgs.push('Этот браузер не поддерживает Web Bluetooth. Нужен Chrome или Edge (Windows/Android/Linux); на iOS — Bluefy.');
+    msgs.push('This browser does not support Web Bluetooth. Use Chrome or Edge on Windows, Android, or Linux; on iOS, use Bluefy.');
   } else if (!window.isSecureContext) {
-    msgs.push('Нужен защищённый контекст: открой сайт по HTTPS или на localhost (см. serve_local.py).');
+    msgs.push('A secure context is required. Open this site over HTTPS.');
   }
   if (msgs.length) { const b = $('envBanner'); b.innerHTML = msgs.join('<br>'); b.hidden = false; }
 }
 
-/* ───────────────────────── подключение ───────────────────────── */
+/* ───────────────────────── connection ───────────────────────── */
 async function connect(scanAll = false) {
-  if (!navigator.bluetooth) { toast('Web Bluetooth недоступен в этом браузере', true); return; }
+  if (!navigator.bluetooth) { toast('Web Bluetooth is unavailable in this browser', true); return; }
   if (device?.gatt?.connected) { intentionalDisconnect = true; device.gatt.disconnect(); return; }
-  setStatus('connecting', 'Выбор устройства…');
+  setStatus('connecting', 'Choose a device…');
   try {
     const opts = scanAll
       ? { acceptAllDevices: true, optionalServices: [U.service] }
-      : { filters: [{ services: [U.service] }, { namePrefix: 'LumiFur' }, { name: 'Astra' }, { namePrefix: 'Astra' }],
+      : { filters: [{ services: [U.service] }, { namePrefix: 'Astra' }, { name: 'Astra' }, { namePrefix: 'Astra' }],
           optionalServices: [U.service] };
     device = await navigator.bluetooth.requestDevice(opts);
     device.addEventListener('gattserverdisconnected', onDisconnected);
     intentionalDisconnect = false;
-    log(`Выбрано устройство: ${device.name || '(без имени)'}`);
+    log(`Selected device: ${device.name || '(unnamed)'}`);
     await connectGatt();
   } catch (e) {
-    if (e.name === 'NotFoundError') { setStatus('off', 'Не подключено'); log('Выбор устройства отменён'); return; }
-    setStatus('off', 'Ошибка');
-    log(`Ошибка подключения: ${e.message}`, 'err');
-    toast('Не удалось подключить: ' + e.message, true);
+    if (e.name === 'NotFoundError') { setStatus('off', 'Disconnected'); log('Device selection cancelled'); return; }
+    setStatus('off', 'Error');
+    log(`Connection error: ${e.message}`, 'err');
+    toast('Could not connect: ' + e.message, true);
     if (/connect|GATT/i.test(e.message)) $('pairDialog').showModal();
   }
 }
 
 async function connectGatt() {
-  setStatus('connecting', 'Подключение…');
+  setStatus('connecting', 'Connecting…');
   const server = await device.gatt.connect();
   chars = {};
   let services = [];
@@ -163,18 +163,18 @@ async function connectGatt() {
   }
   const found = Object.keys(U).filter(k => k !== 'service' && chars[U[k]]);
   const missing = Object.keys(U).filter(k => k !== 'service' && !chars[U[k]]);
-  log(`Сервисов: ${services.length}. Характеристик LumiFur найдено: ${found.length}/14`, found.length ? 'ok' : 'err');
-  if (missing.length) log('Нет характеристик: ' + missing.join(', '));
+  log(`Services: ${services.length}. Astra controls found: ${found.length}/14`, found.length ? 'ok' : 'err');
+  if (missing.length) log('Missing characteristics: ' + missing.join(', '));
   if (!chars[U.face]) {
-    toast('Характеристики LumiFur не найдены — вероятно, другая прошивка', true);
-    log('Похоже, на устройстве не оригинальная LumiFur_Controller (например, форк с CANVAS). Этот пульт работает с прошивкой из github.com/stef1949/LumiFur_Controller.', 'err');
+    toast('Astra BLE controls were not found. This firmware may use a different BLE protocol.', true);
+    log('This device does not expose the BLE controls expected by Astra. Check that its firmware supports the Astra controller protocol.', 'err');
   }
   markAvailability();
   await subscribeAll();
   await readInitialState();
-  setStatus('on', device.name || 'LumiFur');
-  log('Подключено ✔', 'ok');
-  toast('Подключено к ' + (device.name || 'устройству'));
+  setStatus('on', device.name || 'Astra');
+  log('Connected ✔', 'ok');
+  toast('Connected to ' + (device.name || 'device'));
   $('quickReconnect').hidden = true;
 }
 
@@ -194,7 +194,7 @@ async function subscribeAll() {
     tempLogs:    dv => handleHistoryPacket(dv),
     scroll:      dv => { const t = dec.decode(dv); if (document.activeElement !== $('scrollText')) { $('scrollText').value = t; updateByteCount(); } },
     staticColor: dv => { const h = normalizeHex(dec.decode(dv)); if (h) $('staticColor').value = h; },
-    strobe:      dv => { try { const j = JSON.parse(dec.decode(dv)); if (j.color) $('strobeColor').value = normalizeHex(j.color) || '#ffffff'; if (j.speedMs) { $('strobeSpeed').value = Math.min(1000, Math.max(20, j.speedMs)); $('strobeSpeedVal').textContent = j.speedMs + ' мс'; } } catch (e) {} },
+    strobe:      dv => { try { const j = JSON.parse(dec.decode(dv)); if (j.color) $('strobeColor').value = normalizeHex(j.color) || '#ffffff'; if (j.speedMs) { $('strobeSpeed').value = Math.min(1000, Math.max(20, j.speedMs)); $('strobeSpeedVal').textContent = j.speedMs + ' ms'; } } catch (e) {} },
     info:        dv => renderInfo(dec.decode(dv)),
     ota:         dv => handleOtaNotify(dv),
   };
@@ -204,7 +204,7 @@ async function subscribeAll() {
     try {
       await c.startNotifications();
       c.addEventListener('characteristicvaluechanged', e => fn(e.target.value));
-    } catch (e) { log(`Подписка ${key}: ${e.message}`); }
+    } catch (e) { log(`Subscription ${key}: ${e.message}`); }
   }
 }
 
@@ -216,22 +216,22 @@ async function readInitialState() {
     floor:       dv => { $('floor').value = dv.getUint8(0); $('floorVal').textContent = dv.getUint8(0); },
     scroll:      dv => { $('scrollText').value = dec.decode(dv); updateByteCount(); },
     staticColor: dv => { const h = normalizeHex(dec.decode(dv)); if (h) $('staticColor').value = h; },
-    strobe:      dv => { try { const j = JSON.parse(dec.decode(dv)); if (j.color) $('strobeColor').value = normalizeHex(j.color) || '#ffffff'; if (j.speedMs) { $('strobeSpeed').value = Math.min(1000, Math.max(20, j.speedMs)); $('strobeSpeedVal').textContent = j.speedMs + ' мс'; } } catch (e) {} },
+    strobe:      dv => { try { const j = JSON.parse(dec.decode(dv)); if (j.color) $('strobeColor').value = normalizeHex(j.color) || '#ffffff'; if (j.speedMs) { $('strobeSpeed').value = Math.min(1000, Math.max(20, j.speedMs)); $('strobeSpeedVal').textContent = j.speedMs + ' ms'; } } catch (e) {} },
     info:        dv => renderInfo(dec.decode(dv)),
     lux:         dv => { const lx = dv.getUint16(0, true); $('luxNow').textContent = lx; $('luxBar').style.width = Math.min(100, Math.round(Math.log10(lx + 1) / 4 * 100)) + '%'; },
   };
   for (const [key, fn] of Object.entries(readers)) {
     const c = chars[U[key]];
     if (!c || !c.properties.read) continue;
-    try { fn(await c.readValue()); } catch (e) { log(`Чтение ${key}: ${e.message}`); }
+    try { fn(await c.readValue()); } catch (e) { log(`Read ${key}: ${e.message}`); }
   }
 }
 
 function onDisconnected() {
   chars = {};
   markAvailability();
-  if (intentionalDisconnect) { setStatus('off', 'Не подключено'); log('Отключено пользователем'); return; }
-  log('Связь потеряна — пробую переподключиться…', 'err');
+  if (intentionalDisconnect) { setStatus('off', 'Disconnected'); log('Disconnected by user'); return; }
+  log('Connection lost — trying to reconnect…', 'err');
   autoReconnect();
 }
 
@@ -240,14 +240,14 @@ async function autoReconnect() {
   reconnecting = true;
   for (let i = 1; i <= 4; i++) {
     if (intentionalDisconnect) break;
-    setStatus('connecting', `Переподключение ${i}/4…`);
+    setStatus('connecting', `Reconnecting ${i}/4…`);
     await new Promise(r => setTimeout(r, i * 1500));
     try { await connectGatt(); reconnecting = false; return; }
-    catch (e) { log(`Попытка ${i}: ${e.message}`); }
+    catch (e) { log(`Attempt ${i}: ${e.message}`); }
   }
   reconnecting = false;
-  setStatus('off', 'Не подключено');
-  toast('Не удалось переподключиться', true);
+  setStatus('off', 'Disconnected');
+  toast('Could not reconnect', true);
 }
 
 async function offerQuickReconnect() {
@@ -257,35 +257,35 @@ async function offerQuickReconnect() {
     if (!known.length) return;
     const d = known[0];
     const chip = $('quickReconnect');
-    chip.textContent = `↻ Подключиться к «${d.name || 'LumiFur'}» (без поиска)`;
+    chip.textContent = `↻ Reconnect to “${d.name || 'Astra'}”`;
     chip.hidden = false;
     chip.onclick = async () => {
       device = d;
       device.addEventListener('gattserverdisconnected', onDisconnected);
       intentionalDisconnect = false;
       try { await connectGatt(); }
-      catch (e) { setStatus('off', 'Не подключено'); toast('Устройство не отвечает — включи его и зажми UP на 3 с', true); }
+      catch (e) { setStatus('off', 'Disconnected'); toast('Device is not responding. Turn it on and hold UP for 3 seconds.', true); }
     };
-  } catch (e) { /* getDevices не поддерживается — не страшно */ }
+  } catch (e) { /* getDevices is not supported — that is okay. */ }
 }
 
-/* ───────────────────────── запись ───────────────────────── */
+/* ───────────────────────── writes ───────────────────────── */
 async function write(key, bytes, withoutResponse = false) {
   const c = chars[U[key]];
-  if (!c) { toast('Характеристика недоступна — подключи устройство', true); throw new Error('no characteristic ' + key); }
+  if (!c) { toast('Characteristic unavailable — connect Astra first', true); throw new Error('no characteristic ' + key); }
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   try {
     if (withoutResponse && c.properties.writeWithoutResponse) await c.writeValueWithoutResponse(data);
     else await c.writeValueWithResponse(data);
   } catch (e) {
-    log(`Запись ${key}: ${e.message}`, 'err');
-    toast('Ошибка записи: ' + e.message, true);
+    log(`Write ${key}: ${e.message}`, 'err');
+    toast('Write error: ' + e.message, true);
     if (/encrypt|auth|security|insufficient/i.test(e.message)) $('pairDialog').showModal();
     throw e;
   }
 }
 
-/* ───────────────────────── морды ───────────────────────── */
+/* ───────────────────────── faces ───────────────────────── */
 function buildFaceGrid() {
   const grid = $('faceGrid');
   grid.innerHTML = '';
@@ -311,7 +311,7 @@ async function setView(i) {
   try {
     await write('face', [i]);
     setActiveFace(i, true);
-    log(`Морда → ${VIEWS[i][0]} (ID ${i})`, 'ok');
+    log(`Face → ${VIEWS[i][0]} (ID ${i})`, 'ok');
   } catch (e) {}
 }
 
@@ -320,10 +320,10 @@ function setActiveFace(i, fromWrite) {
   const name = VIEWS[i] ? `${VIEWS[i][1]} ${VIEWS[i][0]}` : `ID ${i}`;
   $('currentFaceName').textContent = name;
   document.querySelectorAll('.face').forEach(el => el.classList.toggle('active', +el.dataset.view === i));
-  if (!fromWrite) log(`Устройство сменило морду: ${name}`);
+  if (!fromWrite) log(`Device changed face: ${name}`);
 }
 
-/* ───────────────────────── конфиг ───────────────────────── */
+/* ───────────────────────── configuration ───────────────────────── */
 function buildConfigToggles() {
   const box = $('configToggles');
   CFG_LABELS.forEach((label, i) => {
@@ -350,10 +350,10 @@ function renderConfig() {
 }
 
 async function pushConfig() {
-  try { await write('config', configBytes); log('Конфигурация отправлена (11 байт)', 'ok'); } catch (e) {}
+  try { await write('config', configBytes); log('Configuration sent (11 bytes)', 'ok'); } catch (e) {}
 }
 
-/* ───────────────────────── яркость ───────────────────────── */
+/* ───────────────────────── brightness ───────────────────────── */
 function queueBrightness(v) {
   brightnessPending = v;
   if (brightnessTimer) return;
@@ -364,11 +364,11 @@ function queueBrightness(v) {
   }, 90);
 }
 
-/* ───────────────────────── текст ───────────────────────── */
+/* ───────────────────────── text ───────────────────────── */
 function updateByteCount() {
   const n = enc.encode($('scrollText').value).length;
   const el = $('textBytes');
-  el.textContent = `${n}/63 байт`;
+  el.textContent = `${n}/63 bytes`;
   el.classList.toggle('over', n > 63);
 }
 
@@ -386,8 +386,8 @@ async function sendText() {
   packet[0] = 0x01; packet.set(bytes, 1);
   try {
     await write('scroll', packet);
-    log(`Текст отправлен: "${text}" (${bytes.length} байт)`, 'ok');
-    toast('Текст отправлен');
+    log(`Text sent: "${text}" (${bytes.length} bytes)`, 'ok');
+    toast('Text sent');
     localStorage.setItem('lf_text', text);
     if ($('switchToScroll').checked) await setView(21);
   } catch (e) {}
@@ -397,12 +397,12 @@ async function sendScrollSpeed() {
   const v = +$('scrollSpeed').value;
   try {
     await write('scroll', [0x02, v & 0xff, (v >> 8) & 0xff]);
-    log(`Скорость строки: ${v}`, 'ok');
+    log(`Scroll speed: ${v}`, 'ok');
     localStorage.setItem('lf_scrollSpeed', v);
   } catch (e) {}
 }
 
-/* ───────────────────────── цвета ───────────────────────── */
+/* ───────────────────────── colors ───────────────────────── */
 function normalizeHex(s) {
   const m = String(s).trim().replace(/^#/, '');
   return /^[0-9a-fA-F]{6}$/.test(m) ? '#' + m.toLowerCase() : null;
@@ -412,8 +412,8 @@ async function sendStaticColor() {
   const hex = $('staticColor').value.toUpperCase();
   try {
     await write('staticColor', enc.encode(hex));
-    log(`Статичный цвет: ${hex}`, 'ok');
-    toast('Цвет применён: ' + hex);
+    log(`Static color: ${hex}`, 'ok');
+    toast('Color applied: ' + hex);
     localStorage.setItem('lf_staticColor', hex);
   } catch (e) {}
 }
@@ -429,35 +429,35 @@ async function sendStrobe() {
     const speedPkt = new Uint8Array(1 + speedBytes.length);
     speedPkt[0] = 0x02; speedPkt.set(speedBytes, 1);
     await write('strobe', speedPkt);
-    log(`Строб: цвет ${hex}, период ${ms} мс`, 'ok');
-    toast('Настройки строба применены');
+    log(`Strobe: color ${hex}, interval ${ms} ms`, 'ok');
+    toast('Strobe settings applied');
     localStorage.setItem('lf_strobeColor', hex);
     localStorage.setItem('lf_strobeSpeed', ms);
   } catch (e) {}
 }
 
-/* ───────────────────────── история температуры ───────────────────────── */
+/* ───────────────────────── temperature history ───────────────────────── */
 function handleHistoryPacket(dv) {
   const tag = dv.getUint8(0);
   if (tag === 0xA0 && dv.byteLength >= 8) {
     histMeta = { interval: dv.getUint8(2), total: dv.getUint16(4, true), ageMin: dv.getUint16(6, true) };
     histPoints = []; histExpected = histMeta.total;
-    $('histStatus').textContent = `Приём истории: 0/${histExpected}…`;
-    log(`История: старт, ${histExpected} точек, интервал ${histMeta.interval} с`);
+    $('histStatus').textContent = `Receiving history: 0/${histExpected}…`;
+    log(`History started: ${histExpected} readings, interval ${histMeta.interval} s`);
   } else if (tag === 0xA1 && dv.byteLength >= 4) {
     const n = dv.getUint8(3);
     for (let i = 0; i < n && 4 + i * 2 + 1 < dv.byteLength; i++) histPoints.push(dv.getInt16(4 + i * 2, true) / 10);
-    $('histStatus').textContent = `Приём истории: ${histPoints.length}/${histExpected}…`;
+    $('histStatus').textContent = `Receiving history: ${histPoints.length}/${histExpected}…`;
     drawChart($('histChart'), histPoints, '#a78bfa', true);
   } else if (tag === 0xA2) {
     const min = Math.min(...histPoints), max = Math.max(...histPoints);
-    $('histStatus').textContent = `${histPoints.length} точек · интервал ${histMeta?.interval ?? 1} с · мин ${min.toFixed(1)}°C · макс ${max.toFixed(1)}°C`;
+    $('histStatus').textContent = `${histPoints.length} readings · interval ${histMeta?.interval ?? 1}s · min ${min.toFixed(1)}°C · max ${max.toFixed(1)}°C`;
     drawChart($('histChart'), histPoints, '#a78bfa', true);
-    log(`История получена: ${histPoints.length} точек`, 'ok');
+    log(`History received: ${histPoints.length} readings`, 'ok');
   }
 }
 
-/* ───────────────────────── графики ───────────────────────── */
+/* ───────────────────────── charts ───────────────────────── */
 function drawChart(canvas, data, color, axes = false) {
   const dpr = window.devicePixelRatio || 1;
   const w = canvas.clientWidth || 300, h = +canvas.getAttribute('height') || 80;
@@ -467,7 +467,7 @@ function drawChart(canvas, data, color, axes = false) {
   ctx.clearRect(0, 0, w, h);
   if (!data.length) {
     ctx.fillStyle = '#5b6c8f'; ctx.font = '12px system-ui';
-    ctx.fillText('нет данных', 10, h / 2);
+    ctx.fillText('No data', 10, h / 2);
     return;
   }
   let min = Math.min(...data), max = Math.max(...data);
@@ -481,7 +481,7 @@ function drawChart(canvas, data, color, axes = false) {
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
       ctx.fillText((max - (max - min) * i / 2).toFixed(1), 2, y + 3);
     }
-    ctx.fillText(`← ${data.length} точек`, padL, h - 4);
+    ctx.fillText(`← ${data.length} readings`, padL, h - 4);
   }
   const px = i => padL + (data.length === 1 ? iw / 2 : iw * i / (data.length - 1));
   const py = v => padT + ih * (1 - (v - min) / (max - min));
@@ -498,7 +498,7 @@ function drawChart(canvas, data, color, axes = false) {
   ctx.beginPath(); ctx.arc(px(data.length - 1), py(data[data.length - 1]), 3, 0, 7); ctx.fill();
 }
 
-/* ───────────────────────── инфо / OTA ───────────────────────── */
+/* ───────────────────────── device info / OTA ───────────────────────── */
 function renderInfo(json) {
   try {
     const j = JSON.parse(json);
@@ -509,31 +509,31 @@ function renderInfo(json) {
     $('infoModel').textContent = j.model ?? '—';
     $('infoCompat').textContent = j.compat ?? '—';
     $('infoId').textContent = j.id ?? '—';
-    log(`Прошивка: v${j.fw} (${j.branch}/${j.commit}), сборка ${j.build}`);
-  } catch (e) { log('Инфо: не JSON — ' + json.slice(0, 60)); }
+    log(`Firmware: v${j.fw} (${j.branch}/${j.commit}), build ${j.build}`);
+  } catch (e) { log('Info is not JSON — ' + json.slice(0, 60)); }
 }
 
 function handleOtaNotify(dv) {
   const code = dv.getUint8(0), detail = dv.byteLength > 1 ? dv.getUint8(1) : 0;
-  if (code === 0x01 && detail === 0x00) { log('OTA: сессия начата', 'ok'); }
+  if (code === 0x01 && detail === 0x00) { log('OTA: session started', 'ok'); }
   else if (code === 0x03 && detail === 0x00) {
-    log('OTA: завершено! Устройство перезагружается…', 'ok');
-    $('otaBar').style.width = '100%'; $('otaLabel').textContent = 'Готово — перезагрузка';
+    log('OTA: complete! The device is restarting…', 'ok');
+    $('otaBar').style.width = '100%'; $('otaLabel').textContent = 'Done — restarting';
     otaBusy = false; $('otaUpload').disabled = false;
-    toast('Прошивка обновлена! 🎉');
+    toast('Firmware updated! 🎉');
   }
-  else if (code === 0x04) { log('OTA: прервано устройством', 'err'); otaAbort = true; }
+  else if (code === 0x04) { log('OTA: aborted by device', 'err'); otaAbort = true; }
   else if (code === 0xFF) {
-    log(`OTA: ошибка устройства 0x${detail.toString(16).padStart(2, '0')}`, 'err');
+    log(`OTA: device error 0x${detail.toString(16).padStart(2, '0')}`, 'err');
     otaAbort = true;
-    if (detail === 0x0F) { toast('OTA требует сопряжения (шифрования)', true); $('pairDialog').showModal(); }
+    if (detail === 0x0F) { toast('OTA requires pairing (encryption)', true); $('pairDialog').showModal(); }
   }
 }
 
 async function uploadOta() {
   if (!otaFile || otaBusy) return;
   const c = chars[U.ota];
-  if (!c) { toast('OTA-характеристика недоступна', true); return; }
+  if (!c) { toast('OTA characteristic unavailable', true); return; }
   otaBusy = true; otaAbort = false;
   $('otaUpload').disabled = true;
   try {
@@ -541,30 +541,30 @@ async function uploadOta() {
     const start = new ArrayBuffer(5);
     const sv = new DataView(start);
     sv.setUint8(0, 0x01); sv.setUint32(1, data.length, true);
-    $('otaLabel').textContent = 'Старт OTA…';
+    $('otaLabel').textContent = 'Starting OTA…';
     await c.writeValueWithResponse(start);
     const CHUNK = 180;
     for (let off = 0; off < data.length; off += CHUNK) {
-      if (otaAbort) throw new Error('прервано устройством');
+      if (otaAbort) throw new Error('aborted by device');
       const len = Math.min(CHUNK, data.length - off);
       const pkt = new Uint8Array(len + 1);
       pkt[0] = 0x02; pkt.set(data.subarray(off, off + len), 1);
       await c.writeValueWithResponse(pkt);
       const pct = Math.min(99, Math.round((off + len) / data.length * 100));
       $('otaBar').style.width = pct + '%';
-      $('otaLabel').textContent = `Передача… ${pct}% (${(off + len) / 1024 | 0}/${data.length / 1024 | 0} КБ)`;
+      $('otaLabel').textContent = `Transferring… ${pct}% (${(off + len) / 1024 | 0}/${data.length / 1024 | 0} KB)`;
     }
-    $('otaLabel').textContent = 'Финализация…';
+    $('otaLabel').textContent = 'Finalizing…';
     await c.writeValueWithResponse(Uint8Array.of(0x03));
-    log('OTA: END отправлен, жду перезагрузку устройства');
+    log('OTA: END sent; waiting for the device to restart');
   } catch (e) {
     log('OTA: ' + e.message, 'err');
-    $('otaLabel').textContent = 'Ошибка: ' + e.message;
+    $('otaLabel').textContent = 'Error: ' + e.message;
     otaBusy = false; $('otaUpload').disabled = false;
   }
 }
 
-/* ───────────────────────── вкладки / UI ───────────────────────── */
+/* ───────────────────────── tabs / UI ───────────────────────── */
 function initTabs() {
   document.querySelectorAll('#tabBar button').forEach(btn => {
     btn.onclick = () => {
@@ -593,7 +593,7 @@ function initUI() {
 
   $('brightness').oninput = e => { $('brightnessVal').textContent = e.target.value; queueBrightness(+e.target.value); };
   $('floor').oninput = e => { $('floorVal').textContent = e.target.value; };
-  $('floor').onchange = async e => { try { await write('floor', [+e.target.value]); log('Минимум автояркости: ' + e.target.value, 'ok'); } catch (err) {} };
+  $('floor').onchange = async e => { try { await write('floor', [+e.target.value]); log('Auto-brightness minimum: ' + e.target.value, 'ok'); } catch (err) {} };
   $('autoBrightness').onchange = e => { configBytes[0] = e.target.checked ? 1 : 0; pushConfig(); renderConfig(); };
   $('staticColorMode').onchange = e => { configBytes[4] = e.target.checked ? 1 : 0; pushConfig(); renderConfig(); };
 
@@ -608,7 +608,7 @@ function initUI() {
   $('showStaticColor').onclick = () => setView(25);
   $('applyStrobe').onclick = sendStrobe;
   $('showStrobe').onclick = () => setView(23);
-  $('strobeSpeed').oninput = e => { $('strobeSpeedVal').textContent = e.target.value + ' мс'; };
+  $('strobeSpeed').oninput = e => { $('strobeSpeedVal').textContent = e.target.value + ' ms'; };
 
   $('scrollText').oninput = () => {
     const v = $('scrollText').value;
@@ -621,43 +621,43 @@ function initUI() {
 
   $('reloadConfig').onclick = async () => {
     const c = chars[U.config];
-    if (!c) { toast('Подключи устройство', true); return; }
+    if (!c) { toast('Connect Astra first', true); return; }
     try {
       const dv = await c.readValue();
       const b = new Uint8Array(dv.buffer);
       for (let i = 0; i < Math.min(b.length, 11); i++) configBytes[i] = b[i];
-      renderConfig(); toast('Конфигурация прочитана');
+      renderConfig(); toast('Configuration loaded');
     } catch (e) { toast(e.message, true); }
   };
   $('boopMode').onchange = e => { configBytes[10] = +e.target.value; pushConfig(); };
 
-  $('getHistory').onclick = async () => { try { await write('command', [0x01]); log('Запрошена история температуры'); } catch (e) {} };
+  $('getHistory').onclick = async () => { try { await write('command', [0x01]); log('Temperature history requested'); } catch (e) {} };
   $('clearHistory').onclick = async () => {
     try { await write('command', [0x02]); histPoints = []; drawChart($('histChart'), [], '#a78bfa', true);
-      $('histStatus').textContent = 'Буфер очищен.'; log('Буфер истории очищен', 'ok'); } catch (e) {}
+      $('histStatus').textContent = 'History buffer cleared.'; log('History buffer cleared', 'ok'); } catch (e) {}
   };
 
   $('refreshInfo').onclick = async () => {
     const c = chars[U.info];
-    if (!c) { toast('Подключи устройство', true); return; }
-    try { renderInfo(dec.decode(await c.readValue())); toast('Данные обновлены'); } catch (e) { toast(e.message, true); }
+    if (!c) { toast('Connect Astra first', true); return; }
+    try { renderInfo(dec.decode(await c.readValue())); toast('Data refreshed'); } catch (e) { toast(e.message, true); }
   };
   $('otaFile').onchange = e => {
     otaFile = e.target.files[0] || null;
-    $('otaFileName').textContent = otaFile ? `${otaFile.name} (${(otaFile.size / 1024) | 0} КБ)` : 'Выбрать .bin…';
+    $('otaFileName').textContent = otaFile ? `${otaFile.name} (${(otaFile.size / 1024) | 0} KB)` : 'Choose .bin…';
     $('otaUpload').disabled = !otaFile;
-    $('otaLabel').textContent = otaFile ? 'Файл выбран — можно прошить' : 'Ожидание файла…';
+    $('otaLabel').textContent = otaFile ? 'File selected — ready to flash' : 'Waiting for a file…';
     $('otaBar').style.width = '0%';
   };
   $('otaUpload').onclick = uploadOta;
 
   $('clearLog').onclick = () => { $('logBox').innerHTML = ''; };
   $('copyLog').onclick = async () => {
-    try { await navigator.clipboard.writeText($('logBox').innerText); toast('Журнал скопирован'); }
-    catch (e) { toast('Не удалось скопировать', true); }
+    try { await navigator.clipboard.writeText($('logBox').innerText); toast('Log copied'); }
+    catch (e) { toast('Could not copy the log', true); }
   };
 
-  /* сохранённые настройки */
+  /* saved settings */
   const savedText = localStorage.getItem('lf_text');
   if (savedText) { $('scrollText').value = savedText; }
   const savedSpeed = localStorage.getItem('lf_scrollSpeed');
@@ -667,7 +667,7 @@ function initUI() {
   const savedStrobe = localStorage.getItem('lf_strobeColor');
   if (savedStrobe && normalizeHex(savedStrobe)) $('strobeColor').value = normalizeHex(savedStrobe);
   const savedStrobeSpeed = localStorage.getItem('lf_strobeSpeed');
-  if (savedStrobeSpeed) { $('strobeSpeed').value = savedStrobeSpeed; $('strobeSpeedVal').textContent = savedStrobeSpeed + ' мс'; }
+  if (savedStrobeSpeed) { $('strobeSpeed').value = savedStrobeSpeed; $('strobeSpeedVal').textContent = savedStrobeSpeed + ' ms'; }
   updateByteCount();
 
   window.addEventListener('resize', () => {
@@ -679,15 +679,15 @@ function initUI() {
   });
 }
 
-/* ───────────────────────── старт ───────────────────────── */
+/* ───────────────────────── startup ───────────────────────── */
 checkEnv();
 initUI();
 markAvailability();
-setStatus('off', 'Не подключено');
+setStatus('off', 'Disconnected');
 offerQuickReconnect();
 drawChart($('tempSpark'), [], '#22d3ee');
 drawChart($('histChart'), [], '#a78bfa', true);
-log('Пульт LumiFur готов. Протокол: stef1949/LumiFur_Controller.');
+log('Astra controller is ready.');
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('sw.js?v=6').catch(e => log('SW: ' + e.message));
+  navigator.serviceWorker.register('sw.js?v=7').catch(e => log('SW: ' + e.message));
 }

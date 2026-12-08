@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f1a">
-<title>LumiFur — пульт протогена</title>
+<meta name="description" content="Astra protogen controller. Control expressions, lighting, settings, and sensors over Bluetooth LE.">
+<title>Astra — Protogen Controller</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -30,14 +31,14 @@
       <rect x="6" y="10" width="4" height="1" fill="#f472b6"/>
     </svg>
     <div class="brand-text">
-      <h1>LumiFur</h1>
-      <span class="sub">пульт протогена · BLE</span>
+      <h1>Astra</h1>
+      <span class="sub">PROTOGEN CONTROLLER · BLE</span>
     </div>
   </div>
   <div class="conn">
-    <span id="statusPill" class="pill off"><i class="dot"></i><span id="statusText">Не подключено</span></span>
-    <button id="pairHelpBtn" class="btn ghost icon" title="Как подключить?">?</button>
-    <button id="connectBtn" class="btn primary">Подключить</button>
+    <span id="statusPill" class="pill off"><i class="dot"></i><span id="statusText">Disconnected</span></span>
+    <button id="pairHelpBtn" class="btn ghost icon" title="How to connect?">?</button>
+    <button id="connectBtn" class="btn primary">Connect</button>
   </div>
 </header>
 
@@ -45,32 +46,32 @@
 
 <main>
 
-  <!-- ═══════════ МОРДЫ ═══════════ -->
+  <!-- ═══════════ FACES ═══════════ -->
   <section id="tab-faces" class="tab active">
     <div class="tab-head">
-      <h2>Мордочки и эффекты</h2>
-      <button id="randomFace" class="btn ghost" data-need="face">🎲 Случайная</button>
+      <h2>Faces & Effects</h2>
+      <button id="randomFace" class="btn ghost" data-need="face">🎲 Random</button>
     </div>
-    <p class="current-line">Сейчас на матрице: <b id="currentFaceName">—</b></p>
-    <input id="faceSearch" class="search" type="search" placeholder="Поиск: uwu, огонь, флаг…">
+    <p class="current-line">Current display: <b id="currentFaceName">—</b></p>
+    <input id="faceSearch" class="search" type="search" placeholder="Search faces, effects, flags…">
     <div id="faceGrid"></div>
   </section>
 
-  <!-- ═══════════ СВЕТ ═══════════ -->
+  <!-- ═══════════ LIGHTING ═══════════ -->
   <section id="tab-light" class="tab">
     <div class="card" data-need="brightness">
-      <h3>💡 Яркость</h3>
+      <h3>💡 Brightness</h3>
       <div class="slider-row">
         <input id="brightness" type="range" min="0" max="255" value="128">
         <output id="brightnessVal">128</output>
       </div>
       <label class="switch-row">
-        <span>Автояркость (датчик света)</span>
+        <span>Auto brightness (light sensor)</span>
         <input id="autoBrightness" type="checkbox" class="switch" data-cfg="0">
       </label>
       <div class="floor-block" data-need="floor">
         <div class="slider-row small">
-          <span class="lbl">Минимум автояркости</span>
+          <span class="lbl">Auto-brightness minimum</span>
           <input id="floor" type="range" min="0" max="255" value="15">
           <output id="floorVal">15</output>
         </div>
@@ -78,148 +79,148 @@
     </div>
 
     <div class="card" data-need="staticColor">
-      <h3>🎨 Статичный цвет</h3>
+      <h3>🎨 Static color</h3>
       <div class="color-row">
         <input id="staticColor" type="color" value="#22d3ee">
         <div class="swatches" id="staticSwatches"></div>
       </div>
       <div class="btn-row">
-        <button id="applyStaticColor" class="btn primary">Применить цвет</button>
-        <button id="showStaticColor" class="btn ghost" data-need="face">Показать на матрице</button>
+        <button id="applyStaticColor" class="btn primary">Apply color</button>
+        <button id="showStaticColor" class="btn ghost" data-need="face">Preview on display</button>
       </div>
       <label class="switch-row">
-        <span>Режим «всегда этот цвет»</span>
+        <span>Always use this color</span>
         <input id="staticColorMode" type="checkbox" class="switch" data-cfg="4">
       </label>
     </div>
 
     <div class="card" data-need="strobe">
-      <h3>⚡ Стробоскоб</h3>
-      <p class="warn">⚠️ Мигает ярко — осторожно при фоточувствительности.</p>
+      <h3>⚡ Strobe</h3>
+      <p class="warn">⚠️ Bright flashing light. Use caution if you are photosensitive.</p>
       <div class="color-row">
         <input id="strobeColor" type="color" value="#ffffff">
         <div class="slider-row small grow">
-          <span class="lbl">Период</span>
+          <span class="lbl">Interval</span>
           <input id="strobeSpeed" type="range" min="20" max="1000" step="10" value="120">
-          <output id="strobeSpeedVal">120 мс</output>
+          <output id="strobeSpeedVal">120 ms</output>
         </div>
       </div>
       <div class="btn-row">
-        <button id="applyStrobe" class="btn primary">Применить</button>
-        <button id="showStrobe" class="btn ghost" data-need="face">Запустить стробоскоб</button>
+        <button id="applyStrobe" class="btn primary">Apply</button>
+        <button id="showStrobe" class="btn ghost" data-need="face">Start strobe</button>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════ ТЕКСТ ═══════════ -->
+  <!-- ═══════════ TEXT ═══════════ -->
   <section id="tab-text" class="tab">
     <div class="card" data-need="scroll">
-      <h3>🔤 Бегущая строка</h3>
+      <h3>🔤 Scrolling text</h3>
       <textarea id="scrollText" rows="3" placeholder="HELLO FURRY WORLD!" spellcheck="false"></textarea>
       <div class="text-meta">
-        <span id="textBytes">0/63 байт</span>
-        <span class="hint">Шрифт прошивки — латиница: кириллица может не отобразиться.</span>
+        <span id="textBytes">0/63 bytes</span>
+        <span class="hint">The firmware font supports Latin characters only.</span>
       </div>
       <div class="slider-row small">
-        <span class="lbl">Скорость</span>
+        <span class="lbl">Speed</span>
         <input id="scrollSpeed" type="range" min="1" max="500" value="60">
         <output id="scrollSpeedVal">60</output>
       </div>
       <div class="btn-row">
-        <button id="sendText" class="btn primary">Отправить текст</button>
-        <button id="sendSpeed" class="btn ghost">Задать скорость</button>
+        <button id="sendText" class="btn primary">Send text</button>
+        <button id="sendSpeed" class="btn ghost">Set speed</button>
       </div>
       <label class="switch-row">
-        <span>Сразу переключить на бегущую строку</span>
+        <span>Switch to scrolling text now</span>
         <input id="switchToScroll" type="checkbox" class="switch" checked>
       </label>
     </div>
   </section>
 
-  <!-- ═══════════ РЕЖИМЫ ═══════════ -->
+  <!-- ═══════════ MODES ═══════════ -->
   <section id="tab-modes" class="tab">
     <div class="card" data-need="config">
       <div class="tab-head">
-        <h3>⚙️ Режимы и поведение</h3>
-        <button id="reloadConfig" class="btn ghost">Прочитать с устройства</button>
+        <h3>⚙️ Modes & Behavior</h3>
+        <button id="reloadConfig" class="btn ghost">Read from device</button>
       </div>
       <div id="configToggles"></div>
       <div class="select-row">
-        <span>Boop-режим (реакция на «буп!»)</span>
+        <span>Boop mode (react to a boop)</span>
         <select id="boopMode">
-          <option value="0">Стандартный</option>
-          <option value="1">Продвинутый 1</option>
-          <option value="2">Продвинутый 2</option>
-          <option value="3">Продвинутый 3</option>
+          <option value="0">Standard</option>
+          <option value="1">Advanced 1</option>
+          <option value="2">Advanced 2</option>
+          <option value="3">Advanced 3</option>
         </select>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════ СЕНСОРЫ ═══════════ -->
+  <!-- ═══════════ SENSORS ═══════════ -->
   <section id="tab-sensors" class="tab">
     <div class="sensors-grid">
       <div class="card metric" data-need="temperature">
-        <h3>🌡️ Температура ESP32</h3>
+        <h3>🌡️ ESP32 temperature</h3>
         <div class="big-num"><span id="tempNow">—</span><small>°C</small></div>
         <canvas id="tempSpark" height="72"></canvas>
       </div>
       <div class="card metric" data-need="lux">
-        <h3>🔆 Освещённость</h3>
-        <div class="big-num"><span id="luxNow">—</span><small>лк</small></div>
+        <h3>🔆 Ambient light</h3>
+        <div class="big-num"><span id="luxNow">—</span><small>lx</small></div>
         <div class="lux-bar"><i id="luxBar"></i></div>
       </div>
     </div>
     <div class="card" data-need="command">
       <div class="tab-head">
-        <h3>📈 История температуры</h3>
+        <h3>📈 Temperature history</h3>
         <div class="btn-row">
-          <button id="getHistory" class="btn primary">Запросить</button>
-          <button id="clearHistory" class="btn ghost">Очистить</button>
+          <button id="getHistory" class="btn primary">Request</button>
+          <button id="clearHistory" class="btn ghost">Clear</button>
         </div>
       </div>
       <canvas id="histChart" height="160"></canvas>
-      <p id="histStatus" class="hint">Буфер устройства хранит до 50 точек (раз в секунду).</p>
+      <p id="histStatus" class="hint">The device stores up to 50 readings, sampled once per second.</p>
     </div>
   </section>
 
-  <!-- ═══════════ УСТРОЙСТВО ═══════════ -->
+  <!-- ═══════════ DEVICE ═══════════ -->
   <section id="tab-info" class="tab">
     <div class="card" data-need="info">
       <div class="tab-head">
-        <h3>📟 Прошивка</h3>
-        <button id="refreshInfo" class="btn ghost">Обновить</button>
+        <h3>📟 Firmware</h3>
+        <button id="refreshInfo" class="btn ghost">Refresh</button>
       </div>
       <dl id="devInfo" class="info-list">
-        <div><dt>Версия</dt><dd id="infoFw">—</dd></div>
-        <div><dt>Коммит</dt><dd id="infoCommit">—</dd></div>
-        <div><dt>Ветка</dt><dd id="infoBranch">—</dd></div>
-        <div><dt>Сборка</dt><dd id="infoBuild">—</dd></div>
-        <div><dt>Модель</dt><dd id="infoModel">—</dd></div>
-        <div><dt>Совместимость</dt><dd id="infoCompat">—</dd></div>
-        <div><dt>BLE-адрес</dt><dd id="infoId">—</dd></div>
+        <div><dt>Version</dt><dd id="infoFw">—</dd></div>
+        <div><dt>Commit</dt><dd id="infoCommit">—</dd></div>
+        <div><dt>Branch</dt><dd id="infoBranch">—</dd></div>
+        <div><dt>Build</dt><dd id="infoBuild">—</dd></div>
+        <div><dt>Model</dt><dd id="infoModel">—</dd></div>
+        <div><dt>Compatibility</dt><dd id="infoCompat">—</dd></div>
+        <div><dt>BLE address</dt><dd id="infoId">—</dd></div>
       </dl>
     </div>
 
     <div class="card" data-need="ota">
-      <h3>🚀 OTA-обновление прошивки</h3>
-      <p class="hint">Выбери скомпилированный <code>.bin</code> и не закрывай страницу до конца передачи. Устройство перезагрузится само.</p>
+      <h3>🚀 OTA firmware update</h3>
+      <p class="hint">Choose a compiled <code>.bin</code> file and keep this page open until the transfer finishes. The device will restart automatically.</p>
       <div class="btn-row">
         <label class="btn ghost file-label">
           <input id="otaFile" type="file" accept=".bin" hidden>
-          <span id="otaFileName">Выбрать .bin…</span>
+          <span id="otaFileName">Choose .bin…</span>
         </label>
-        <button id="otaUpload" class="btn primary" disabled>Прошить по воздуху</button>
+        <button id="otaUpload" class="btn primary" disabled>Flash over the air</button>
       </div>
-      <div class="progress"><i id="otaBar"></i><span id="otaLabel">Ожидание файла…</span></div>
+      <div class="progress"><i id="otaBar"></i><span id="otaLabel">Waiting for a file…</span></div>
     </div>
 
     <div class="card">
       <div class="tab-head">
-        <h3>🪵 Журнал BLE</h3>
+        <h3>🪵 BLE log</h3>
         <div class="btn-row">
-          <button id="copyLog" class="btn ghost">Копировать</button>
-          <button id="clearLog" class="btn ghost">Очистить</button>
+          <button id="copyLog" class="btn ghost">Copy</button>
+          <button id="clearLog" class="btn ghost">Clear</button>
         </div>
       </div>
       <div id="logBox" class="logbox"></div>
@@ -229,32 +230,32 @@
 </main>
 
 <nav class="tabs" id="tabBar">
-  <button data-tab="faces" class="active"><span class="ico">😺</span><span>Морды</span></button>
-  <button data-tab="light"><span class="ico">💡</span><span>Свет</span></button>
-  <button data-tab="text"><span class="ico">🔤</span><span>Текст</span></button>
-  <button data-tab="modes"><span class="ico">⚙️</span><span>Режимы</span></button>
-  <button data-tab="sensors"><span class="ico">🌡️</span><span>Сенсоры</span></button>
-  <button data-tab="info"><span class="ico">📟</span><span>Инфо</span></button>
+  <button data-tab="faces" class="active"><span class="ico">😺</span><span>Faces</span></button>
+  <button data-tab="light"><span class="ico">💡</span><span>Light</span></button>
+  <button data-tab="text"><span class="ico">🔤</span><span>Text</span></button>
+  <button data-tab="modes"><span class="ico">⚙️</span><span>Modes</span></button>
+  <button data-tab="sensors"><span class="ico">🌡️</span><span>Sensors</span></button>
+  <button data-tab="info"><span class="ico">📟</span><span>Info</span></button>
 </nav>
 
 <dialog id="pairDialog">
-  <h3>Как подключить протогена</h3>
+  <h3>Connect Astra</h3>
   <ol>
-    <li>Включи матрицу. Индикатор NeoPixel мигает <b class="c-blue">синим</b> — идёт реклама BLE.</li>
-    <li>Если устройство новое или не видно в поиске: зажми кнопку <b>UP</b> на MatrixPortal на <b>3 секунды</b> — индикатор замигает <b class="c-purple">фиолетовым</b>. Окно сопряжения открыто <b>60 секунд</b>.</li>
-    <li>Нажми «Подключить» и выбери <b>LumiFur_Controller</b> (или своё имя устройства).</li>
-    <li>При запросе сопряжения введи <b>6-значный код</b>, который появится на матрице.</li>
-    <li>Сброс сопряжения: зажми <b>UP + DOWN</b> вместе на 3 секунды.</li>
+    <li>Turn on the display. The NeoPixel blinks <b class="c-blue">blue</b> while Bluetooth LE is advertising.</li>
+    <li>If Astra is new or does not appear, hold <b>UP</b> on the MatrixPortal for <b>3 seconds</b>. The indicator will blink <b class="c-purple">purple</b>; pairing stays open for <b>60 seconds</b>.</li>
+    <li>Tap <b>Connect</b> and choose <b>Astra</b> in the Bluetooth device picker.</li>
+    <li>If prompted, enter the <b>6-digit pairing code</b> shown on the display.</li>
+    <li>To reset pairing, hold <b>UP + DOWN</b> together for 3 seconds.</li>
   </ol>
-  <p class="hint">Нужен Chrome или Edge (Windows / Android / Linux). На iPhone/iPad — браузер Bluefy. Страница должна быть открыта по HTTPS или на localhost.</p>
+  <p class="hint">Use Chrome or Edge on Windows, Android, or Linux. On iPhone/iPad, use a Web Bluetooth browser such as Bluefy. This page must be opened over HTTPS.</p>
   <div class="btn-row">
-    <button id="scanAllBtn" class="btn ghost">Поиск всех устройств</button>
-    <button id="closePair" class="btn primary">Понятно</button>
+    <button id="scanAllBtn" class="btn ghost">Show all BLE devices</button>
+    <button id="closePair" class="btn primary">Got it</button>
   </div>
 </dialog>
 
 <div id="toast" hidden></div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

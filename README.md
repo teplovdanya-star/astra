@@ -1,18 +1,15 @@
-# LumiFur — пульт протогена
+# Astra — Protogen Controller
 
-Полный браузерный BLE-пульт: 33 лица и эффекта, яркость, цвета, бегущая строка, режимы, датчики и OTA.
+A public, installable web controller for Astra. It provides 33 faces and effects, brightness and color controls, scrolling text, device modes, sensors, and OTA firmware transfer over Bluetooth LE.
 
-## Открыть на телефоне
+## Open Astra
 
-Открой сайт: https://teplovdanya-star.github.io/lumifur-control/
+Visit the public site: https://teplovdanya-star.github.io/lumifur-control/
 
-- Android: Chrome (или Edge), Bluetooth включён.
-- iPhone/iPad: браузер с Web Bluetooth, например Bluefy.
-- Нажми «Подключить» и выбери устройство Astra или LumiFur. Поиск показывает все BLE-устройства, поэтому нужное устройство не скрывается фильтром имени.
-- После подключения лица выбираются на вкладке «Морды», остальные функции доступны в нижнем меню.
+On Android, use Chrome or Edge with Bluetooth enabled. On iPhone and iPad, use a browser that supports Web Bluetooth, such as Bluefy. Tap **Connect**, choose Astra in the Bluetooth picker, then use the tabs along the bottom to control the display.
 
-Сайт размещён на HTTPS и для соединения с протогеном не требует запуска сервера на ПК. BLE должен рекламировать сервис LumiFur_Controller `01931c44-3867-7740-9867-c822cb7df308`; если в устройстве другая прошивка с другим BLE-протоколом, команды могут не поддерживаться.
+The site is hosted over HTTPS and does not require a PC or a local server. The connected firmware must expose the BLE service and characteristics expected by this controller.
 
-## Обновление установленного приложения
+## Update the installed app
 
-Открой ссылку сайта в браузере и перезагрузи страницу. Если установленная PWA всё ещё показывает прежнюю версию, закрой её, открой ссылку в браузере и добавь на главный экран заново.
+Open the public link in the browser and reload it. If an installed home-screen app still shows an older version, close it, open the link in the browser, and add Astra to the home screen again.
