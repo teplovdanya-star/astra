@@ -56,10 +56,15 @@
   async function connect() {
     if (!navigator.bluetooth) { notify('Нужен браузер с поддержкой Web Bluetooth'); log('Web Bluetooth недоступен. Попробуйте Chrome или Edge на Android/компьютере.'); return; }
     try {
-      device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'LumiFur_Controller' }], optionalServices: [SERVICE] });
+      // Firmware builds may advertise a user-chosen name (for example, "Astra").
+      // Let the browser show nearby BLE devices, then validate the LumiFur GATT service.
+      device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE] });
       device.addEventListener('gattserverdisconnected', disconnected);
       setStatus(false, 'Подключение…'); server = await device.gatt.connect();
-      const service = await server.getPrimaryService(SERVICE); chars = await service.getCharacteristics();
+      let service;
+      try { service = await server.getPrimaryService(SERVICE); }
+      catch { device.gatt.disconnect(); throw new Error(`Устройство «${device.name || 'без имени'}» видно по Bluetooth, но служба LumiFur не найдена. Проверьте прошивку.`); }
+      chars = await service.getCharacteristics();
       for (const ch of chars) { if (ch.properties.read) { try { ch.lastValue = await ch.readValue(); } catch { /* характеристика могла отключить чтение */ } } }
       drawMapping(); setStatus(true, device.name || 'LumiFur подключён'); log(`Подключено: ${device.name || 'LumiFur_Controller'} · обнаружено каналов: ${chars.length}`); notify('Маска подключена');
       await initialRead();
