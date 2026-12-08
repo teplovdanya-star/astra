@@ -4,7 +4,7 @@
 
 ## Открыть сайт
 
-https://teplovdanya-star.github.io/lumifur-control/
+https://teplovdanya-star.github.io/astra/
 
 На Android открой ссылку в Chrome или Edge, включи Bluetooth и нажми «Подключить». Выбери Astra в списке устройств. На iPhone/iPad нужен браузер с Web Bluetooth, например Bluefy.
 
