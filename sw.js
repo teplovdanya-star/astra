@@ -1,5 +1,5 @@
-/* Astra PWA service worker — offline shell. */
-const CACHE = 'astra-suite-v7';
+/* Astra PWA service worker — локальная оболочка */
+const CACHE = 'astra-suite-v8';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

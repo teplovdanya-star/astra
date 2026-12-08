@@ -1,6 +1,6 @@
 {
   "background_color": "#0b0f1a",
-  "description": "A mobile Bluetooth LE controller for Astra protogen displays.",
+  "description": "Пульт Astra для светодиодных матриц протогена по Bluetooth LE.",
   "display": "standalone",
   "icons": [
     {
@@ -23,8 +23,8 @@
     }
   ],
   "id": "astra-controller",
-  "lang": "en",
-  "name": "Astra — Protogen Controller",
+  "lang": "ru",
+  "name": "Astra — пульт протогена",
   "orientation": "portrait-primary",
   "scope": ".",
   "short_name": "Astra",

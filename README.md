@@ -1,15 +1,15 @@
-# Astra — Protogen Controller
+# Astra — пульт протогена
 
-A public, installable web controller for Astra. It provides 33 faces and effects, brightness and color controls, scrolling text, device modes, sensors, and OTA firmware transfer over Bluetooth LE.
+Публичный веб-пульт для управления Astra по Bluetooth LE: 33 мордочки и эффекта, яркость, цвета, бегущая строка, режимы, датчики и OTA-прошивка.
 
-## Open Astra
+## Открыть сайт
 
-Visit the public site: https://teplovdanya-star.github.io/lumifur-control/
+https://teplovdanya-star.github.io/lumifur-control/
 
-On Android, use Chrome or Edge with Bluetooth enabled. On iPhone and iPad, use a browser that supports Web Bluetooth, such as Bluefy. Tap **Connect**, choose Astra in the Bluetooth picker, then use the tabs along the bottom to control the display.
+На Android открой ссылку в Chrome или Edge, включи Bluetooth и нажми «Подключить». Выбери Astra в списке устройств. На iPhone/iPad нужен браузер с Web Bluetooth, например Bluefy.
 
-The site is hosted over HTTPS and does not require a PC or a local server. The connected firmware must expose the BLE service and characteristics expected by this controller.
+Сайт работает по HTTPS и не требует включать компьютер или запускать локальный сервер. Сам протоген должен быть включён и использовать совместимый BLE-протокол.
 
-## Update the installed app
+## Установка на главный экран
 
-Open the public link in the browser and reload it. If an installed home-screen app still shows an older version, close it, open the link in the browser, and add Astra to the home screen again.
+Открой сайт в браузере и выбери «Добавить на главный экран». Если уже установленная версия показывает старый интерфейс, закрой её, открой ссылку в браузере и добавь Astra заново.
